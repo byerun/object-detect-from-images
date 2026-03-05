@@ -69,9 +69,11 @@ def main():
         sys.exit(1)
 
     prompt_version = get_prompt_version()
-    model_used = getattr(detector, 'model', None) or getattr(
-        detector, 'model_name', None
+    model_used = getattr(detector, 'model_name', None) or getattr(
+        detector, 'model', None
     ) or _default_model(args.provider)
+    if not isinstance(model_used, str):
+        model_used = _default_model(args.provider)
     run_metadata = RunMetadata(
         provider=args.provider,
         model=model_used,
@@ -103,7 +105,7 @@ def _default_model(provider: str) -> str:
     if provider == 'anthropic':
         return 'claude-3-5-sonnet-20241022'
     if provider == 'gemini':
-        return 'gemini-1.5-flash'
+        return 'gemini-2.5-flash'
     return 'unknown'
 
 
