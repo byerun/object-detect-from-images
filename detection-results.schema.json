@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/detection-results.schema.json",
+  "title": "DetectionResults",
+  "description": "Output schema for image object detection runs",
+  "type": "object",
+  "required": ["run", "prompt", "images"],
+  "properties": {
+    "run": {
+      "type": "object",
+      "description": "Metadata for the run",
+      "required": ["provider", "model", "prompt_version"],
+      "properties": {
+        "provider": { "type": "string", "enum": ["openai", "anthropic", "gemini"] },
+        "model": { "type": "string" },
+        "prompt_version": { "type": "string" }
+      }
+    },
+    "prompt": { "type": "string", "description": "User detection prompt" },
+    "images": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ImageResult" }
+    }
+  },
+  "$defs": {
+    "DetectedObject": {
+      "type": "object",
+      "required": ["label", "confidence", "confidence_reason", "comment"],
+      "properties": {
+        "label": { "type": "string" },
+        "confidence": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "confidence_reason": { "type": "string" },
+        "comment": { "type": "string" },
+        "certainty": { "type": "string", "enum": ["possible", "probable", "definite"] }
+      }
+    },
+    "ImageResult": {
+      "type": "object",
+      "required": ["file", "objects", "error"],
+      "properties": {
+        "file": { "type": "string" },
+        "objects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DetectedObject" }
+        },
+        "error": { "type": ["string", "null"] },
+        "no_findings_comment": { "type": ["string", "null"] },
+        "image_quality_note": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
