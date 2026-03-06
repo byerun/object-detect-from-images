@@ -1,8 +1,6 @@
 """Vision detection providers: OpenAI, Anthropic, Gemini."""
 
-from providers.base import VisionDetector, get_prompt_version
-
-from providers.base import VisionDetector, get_prompt_version
+from providers.base import VisionDetector
 from providers.openai_provider import OpenAIProvider
 from providers.anthropic_provider import AnthropicProvider
 from providers.gemini_provider import GeminiProvider

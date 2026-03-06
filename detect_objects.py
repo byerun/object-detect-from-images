@@ -13,7 +13,7 @@ from models import (
     RunMetadata,
     detection_results_to_dict,
 )
-from providers import get_provider, get_prompt_version
+from providers import get_provider
 from providers.base import discover_images, get_image_taken_timestamp
 
 
@@ -75,7 +75,6 @@ def main():
         print(f'No images found in {args.directory}', file=sys.stderr)
         sys.exit(1)
 
-    prompt_version = get_prompt_version()
     model_used = getattr(detector, 'model_name', None) or getattr(
         detector, 'model', None
     ) or _default_model(args.provider)
@@ -84,7 +83,6 @@ def main():
     run_metadata = RunMetadata(
         provider=args.provider,
         model=model_used,
-        prompt_version=prompt_version,
     )
 
     results: list[ImageResult] = []

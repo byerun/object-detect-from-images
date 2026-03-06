@@ -52,10 +52,9 @@ def main():
     if run:
         lines.append('= Detection Report')
         lines.append('')
-        lines.append('*Run metadata*')
+        lines.append('*LLM model used*')
         lines.append(f"- Provider: {run.get('provider', '—')}")
         lines.append(f"- Model: {run.get('model', '—')}")
-        lines.append(f"- Prompt version: {run.get('prompt_version', '—')}")
         lines.append('')
 
     prompt = data.get('prompt', '')

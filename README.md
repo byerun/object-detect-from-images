@@ -46,7 +46,7 @@ python create_report.py results.json --output report.adoc --embed-images
 
 Detection output is JSON with:
 
-- **run:** provider, model, prompt_version (for reproducibility)
+- **run:** provider, model
 - **prompt:** the detection prompt used
 - **images:** per-image results with `file`, `objects` (label, confidence, confidence_reason, comment, certainty), optional `no_findings_comment`, `image_quality_note`, and `error` on failure
 

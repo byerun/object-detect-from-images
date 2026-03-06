@@ -9,11 +9,10 @@
     "run": {
       "type": "object",
       "description": "Metadata for the run",
-      "required": ["provider", "model", "prompt_version"],
+      "required": ["provider", "model"],
       "properties": {
         "provider": { "type": "string", "enum": ["openai", "anthropic", "gemini"] },
-        "model": { "type": "string" },
-        "prompt_version": { "type": "string" }
+        "model": { "type": "string" }
       }
     },
     "prompt": { "type": "string", "description": "User detection prompt" },

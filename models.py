@@ -33,7 +33,6 @@ class RunMetadata:
     """Metadata about the detection run for reproducibility."""
     provider: str
     model: str
-    prompt_version: str
 
 
 @dataclass
@@ -118,7 +117,6 @@ def detection_results_to_dict(results: DetectionResults) -> dict:
         'run': {
             'provider': results.run.provider,
             'model': results.run.model,
-            'prompt_version': results.run.prompt_version,
         },
         'prompt': results.prompt,
         'images': [image_result_to_dict(img) for img in results.images],

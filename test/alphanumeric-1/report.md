@@ -1,9 +1,8 @@
 # Detection Report
 
-**Run metadata**
+**LLM model used**
 - Provider: gemini
 - Model: gemini-2.5-flash
-- Prompt version: 7661ea45e92c60c3
 
 **Prompt:** Identify numbers in this image.
 

@@ -1,7 +1,6 @@
 """Base provider interface and shared helpers for vision detection."""
 
 import base64
-import hashlib
 import json
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -38,11 +37,6 @@ Rules:
 - If you find one or more matching items, fill "objects" with each item; use confidence in (0, 1]; set "certainty" to "possible" (confidence < 0.7), "probable" (0.7 <= confidence < 0.9), or "definite" (>= 0.9).
 - If you find nothing matching the user request, set "objects" to [] and optionally set "no_findings_comment" to a brief reason.
 - Respond with only the JSON object, no code fence or extra text.'''
-
-
-def get_prompt_version() -> str:
-    """Return a hash of the prompt template for reproducibility."""
-    return hashlib.sha256(SYSTEM_PROMPT_TEMPLATE.encode()).hexdigest()[:16]
 
 
 def get_system_prompt() -> str:
