@@ -7,7 +7,7 @@
   "prompt": "Identify numbers in this image.",
   "images": [
     {
-      "file": "test/images/alphanumeric-1.png",
+      "file": "alphanumeric-1.png",
       "objects": [
         {
           "label": "1",

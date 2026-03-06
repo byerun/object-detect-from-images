@@ -45,7 +45,8 @@
         },
         "error": { "type": ["string", "null"] },
         "no_findings_comment": { "type": ["string", "null"] },
-        "image_quality_note": { "type": ["string", "null"] }
+        "image_quality_note": { "type": ["string", "null"] },
+        "taken_at": { "type": ["string", "null"], "description": "EXIF DateTimeOriginal (ISO 8601) when the picture was taken" }
       }
     }
   }

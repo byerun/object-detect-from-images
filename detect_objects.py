@@ -4,6 +4,7 @@
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from models import (
@@ -13,7 +14,7 @@ from models import (
     detection_results_to_dict,
 )
 from providers import get_provider, get_prompt_version
-from providers.base import discover_images
+from providers.base import discover_images, get_image_taken_timestamp
 
 
 def main():
@@ -89,6 +90,9 @@ def main():
     results: list[ImageResult] = []
     for path in image_paths:
         result = detector.detect(path, prompt)
+        taken_at = get_image_taken_timestamp(path)
+        if taken_at is not None:
+            result = replace(result, taken_at=taken_at)
         results.append(result)
 
     detection_results = DetectionResults(
@@ -99,6 +103,16 @@ def main():
     out = detection_results_to_dict(detection_results)
 
     if args.output:
+        json_dir = args.output.resolve().parent
+        for img in out['images']:
+            file_path = img.get('file', '')
+            if file_path:
+                try:
+                    abs_path = Path(file_path).resolve()
+                    rel = abs_path.relative_to(json_dir)
+                    img['file'] = str(rel)
+                except (ValueError, TypeError):
+                    pass
         args.output.write_text(json.dumps(out, indent=2))
         print(f'Scanned {len(image_paths)} image(s). Results written to {args.output}.')
     else:

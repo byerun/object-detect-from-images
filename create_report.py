@@ -65,7 +65,22 @@ def main():
         lines.append(f'## {Path(file_path).name or file_path}')
         lines.append('')
 
-        if args.embed_images and file_path:
+        taken_at = img.get('taken_at')
+        if taken_at:
+            lines.append(f'**Taken:** {taken_at}')
+            lines.append('')
+
+        if args.embed_images and file_path and args.output:
+            json_dir = args.input_json.resolve().parent
+            report_dir = args.output.resolve().parent
+            try:
+                image_abs = (json_dir / file_path).resolve()
+                embed_path = image_abs.relative_to(report_dir)
+                lines.append(f'![{Path(file_path).name}]({embed_path})')
+            except (ValueError, TypeError):
+                lines.append(f'![{Path(file_path).name}]({file_path})')
+            lines.append('')
+        elif args.embed_images and file_path:
             lines.append(f'![{Path(file_path).name}]({file_path})')
             lines.append('')
 
@@ -82,6 +97,7 @@ def main():
 
         no_findings = img.get('no_findings_comment')
         objects = img.get('objects', [])
+        taken_at = img.get('taken_at')
 
         if not objects:
             if no_findings:
@@ -91,17 +107,27 @@ def main():
             lines.append('')
             continue
 
-        lines.append('| Object | Confidence | Reason for confidence | Certainty | Comment |')
-        lines.append('|--------|------------|------------------------|-----------|---------|')
         for obj in objects:
-            label = _cell(obj.get('label', ''))
+            label = obj.get('label', '')
+            lines.append(f'### Object {label}')
+            lines.append('')
             conf = obj.get('confidence', 0)
             conf_str = f'{conf:.2f}' if isinstance(conf, (int, float)) else str(conf)
-            reason = _cell(obj.get('confidence_reason', ''))
-            certainty = _cell(obj.get('certainty', '-'))
-            comment = _cell(obj.get('comment', ''))
-            lines.append(f'| {label} | {conf_str} | {reason} | {certainty} | {comment} |')
-        lines.append('')
+            certainty = _cell(obj.get('certainty', '—'))
+            timestamp_cell = _cell(taken_at) if taken_at else '—'
+            lines.append('| Confidence | Certainty | Image timestamp |')
+            lines.append('|------------|-----------|----------------|')
+            lines.append(f'| {conf_str} | {certainty} | {timestamp_cell} |')
+            lines.append('')
+            reason = obj.get('confidence_reason', '')
+            if reason:
+                lines.append(f'**Reason for confidence:** {reason}')
+                lines.append('')
+            comment = obj.get('comment', '')
+            if comment:
+                lines.append(f'**Comment:** {comment}')
+                lines.append('')
+            lines.append('')
 
     report = '\n'.join(lines)
 

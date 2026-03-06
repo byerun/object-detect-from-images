@@ -25,6 +25,7 @@ class ImageResult:
     error: str | None = None
     no_findings_comment: str | None = None
     image_quality_note: str | None = None
+    taken_at: str | None = None
 
 
 @dataclass
@@ -106,6 +107,8 @@ def image_result_to_dict(result: ImageResult) -> dict:
         d['no_findings_comment'] = result.no_findings_comment
     if result.image_quality_note is not None:
         d['image_quality_note'] = result.image_quality_note
+    if result.taken_at is not None:
+        d['taken_at'] = result.taken_at
     return d
 
 

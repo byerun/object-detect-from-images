@@ -6,7 +6,12 @@ import json
 from abc import ABC, abstractmethod
 from pathlib import Path
 
+from PIL import Image
+
 from models import ImageResult, parse_objects
+
+# EXIF tag id for date/time when picture was taken
+EXIF_DATETIME_ORIGINAL = 36867
 
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -60,6 +65,25 @@ def image_to_base64(path: Path) -> tuple[bytes, str]:
     }
     media_type = media_types.get(ext, 'application/octet-stream')
     return data, media_type
+
+
+def get_image_taken_timestamp(path: Path) -> str | None:
+    """Read EXIF DateTimeOriginal from image; return ISO-8601 string or None if missing."""
+    try:
+        with Image.open(path) as img:
+            exif = img.getexif()
+            if exif is None:
+                return None
+            raw = exif.get(EXIF_DATETIME_ORIGINAL)
+            if not raw or not isinstance(raw, str):
+                return None
+            # EXIF format is "YYYY:MM:DD HH:MM:SS"; normalize to ISO 8601
+            normalized = raw.replace(':', '-', 2)  # only first two colons (date part)
+            if len(normalized) >= 19 and normalized[10] == ' ':
+                normalized = normalized[:10] + 'T' + normalized[11:19]
+            return normalized
+    except Exception:
+        return None
 
 
 def discover_images(directory: Path) -> list[Path]:
