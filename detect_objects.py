@@ -111,7 +111,7 @@ def _default_model(provider: str) -> str:
     if provider == 'anthropic':
         return 'claude-3-5-sonnet-20241022'
     if provider == 'gemini':
-        return 'gemini-2.5-flash'
+        return 'gemini-3.1-flash-lite-preview'
     return 'unknown'
 
 

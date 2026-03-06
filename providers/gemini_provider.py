@@ -1,11 +1,11 @@
 """Google Gemini vision provider."""
 
-import base64
 import os
 from pathlib import Path
 
-import google.generativeai as genai
+from google.genai import Client, types
 
+from models import ImageResult
 from providers.base import (
     VisionDetector,
     get_system_prompt,
@@ -13,7 +13,7 @@ from providers.base import (
     parse_detection_response,
 )
 
-DEFAULT_MODEL = 'gemini-2.5-flash'
+DEFAULT_MODEL = 'gemini-3.1-flash-lite-preview'
 
 
 class GeminiProvider(VisionDetector):
@@ -25,25 +25,31 @@ class GeminiProvider(VisionDetector):
             raise ValueError(
                 'GEMINI_API_KEY or GOOGLE_API_KEY environment variable is not set'
             )
-        genai.configure(api_key=api_key)
+        self.client = Client(api_key=api_key)
         self.model_name = model or DEFAULT_MODEL
-        self.model = genai.GenerativeModel(self.model_name)
 
-    def detect(self, image_path: Path, prompt: str) -> 'ImageResult':
-        from models import ImageResult
+    def detect(self, image_path: Path, prompt: str) -> ImageResult:
         try:
             data, media_type = image_to_base64(image_path)
         except Exception as e:
             return ImageResult(file=str(image_path), error=str(e), objects=[])
-        b64 = base64.b64encode(data).decode('ascii')
         system = get_system_prompt()
         full_prompt = f'{system}\n\nUser request: {prompt}'
+        contents = types.Content(
+            role='user',
+            parts=[
+                types.Part.from_bytes(data=data, mime_type=media_type),
+                types.Part.from_text(text=full_prompt),
+            ],
+        )
+        config = types.GenerateContentConfig(
+            thinking_config=types.ThinkingConfig(thinking_level='high'),
+        )
         try:
-            response = self.model.generate_content(
-                [
-                    {'inline_data': {'mime_type': media_type, 'data': b64}},
-                    full_prompt,
-                ],
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=contents,
+                config=config,
             )
         except Exception as e:
             return ImageResult(file=str(image_path), error=str(e), objects=[])
