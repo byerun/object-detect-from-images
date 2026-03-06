@@ -26,9 +26,9 @@ def main():
         help='Directory containing images to analyze',
     )
     parser.add_argument(
-        'prompt',
-        type=str,
-        help='Detection prompt (e.g. what to look for in the images)',
+        'prompt_file',
+        type=Path,
+        help='Path to a text file containing the detection prompt',
     )
     parser.add_argument(
         '--provider',
@@ -57,6 +57,12 @@ def main():
         print(f'Error: not a directory: {args.directory}', file=sys.stderr)
         sys.exit(1)
 
+    if not args.prompt_file.is_file():
+        print(f'Error: prompt file not found: {args.prompt_file}', file=sys.stderr)
+        sys.exit(1)
+
+    prompt = args.prompt_file.read_text().strip()
+
     try:
         detector = get_provider(args.provider, model=args.model)
     except ValueError as e:
@@ -82,12 +88,12 @@ def main():
 
     results: list[ImageResult] = []
     for path in image_paths:
-        result = detector.detect(path, args.prompt)
+        result = detector.detect(path, prompt)
         results.append(result)
 
     detection_results = DetectionResults(
         run=run_metadata,
-        prompt=args.prompt,
+        prompt=prompt,
         images=results,
     )
     out = detection_results_to_dict(detection_results)

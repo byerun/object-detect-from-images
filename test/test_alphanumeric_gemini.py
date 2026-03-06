@@ -18,13 +18,14 @@ def test_alphanumeric_1_gemini_all_certainty_definite(tmp_path):
     image_dir = project_root / 'test' / 'alphanumeric-1'
     output_file = tmp_path / 'results.json'
 
+    prompt_file = image_dir / 'prompt.txt'
     result = subprocess.run(
         [
             sys.executable,
             '-m',
             'detect_objects',
             str(image_dir),
-            'Identify numbers in this image.',
+            str(prompt_file),
             '--provider',
             'gemini',
             '-o',

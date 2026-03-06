@@ -19,13 +19,15 @@ Set the API key for your chosen provider:
 ### Run detection
 
 ```bash
-python detect_objects.py <directory> "<prompt>" [--provider openai|anthropic|gemini] [--model MODEL] [--output results.json]
+python detect_objects.py <directory> <prompt_file> [--provider openai|anthropic|gemini] [--model MODEL] [--output results.json]
 ```
+
+The prompt file is a text file whose contents are used as the detection prompt (e.g. what to look for in the images).
 
 Example:
 
 ```bash
-python detect_objects.py ./photos "Identify any cats in this image." --provider openai --output results.json
+python detect_objects.py ./photos prompt.txt --provider openai --output results.json
 ```
 
 ### Generate Markdown report
