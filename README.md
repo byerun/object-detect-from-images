@@ -1,6 +1,6 @@
 # Object detection from images
 
-Run vision-capable AI on a directory of images with a custom detection prompt and get structured JSON results. Generate a Markdown report from the JSON.
+Run vision-capable AI on a directory of images with a custom detection prompt and get structured JSON results. Generate an AsciiDoc report from the JSON.
 
 ## Setup
 
@@ -30,16 +30,16 @@ Example:
 python detect_objects.py ./photos prompt.txt --provider openai --output results.json
 ```
 
-### Generate Markdown report
+### Generate AsciiDoc report
 
 ```bash
-python create_report.py results.json [--output report.md] [--embed-images]
+python create_report.py results.json [--output report.adoc] [--embed-images] [--image-width 50%]
 ```
 
 Example:
 
 ```bash
-python create_report.py results.json --output report.md
+python create_report.py results.json --output report.adoc --embed-images
 ```
 
 ## Output schema
@@ -55,7 +55,7 @@ See `detection-results.schema.json` for the full JSON Schema.
 ## Project layout
 
 - `detect_objects.py` – CLI to run detection and write JSON
-- `create_report.py` – CLI to turn JSON into a Markdown report
+- `create_report.py` – CLI to turn JSON into an AsciiDoc report
 - `models.py` – data models and serialization
 - `detection-results.schema.json` – JSON Schema for the output format
 - `providers/` – OpenAI, Anthropic, and Gemini vision providers

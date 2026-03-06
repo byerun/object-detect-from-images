@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI: read detection JSON and write a Markdown report."""
+"""CLI: read detection JSON and write an AsciiDoc report."""
 
 import argparse
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Generate a Markdown report from detection results JSON.'
+        description='Generate an AsciiDoc report from detection results JSON.'
     )
     parser.add_argument(
         'input_json',
@@ -21,12 +21,18 @@ def main():
         '-o',
         type=Path,
         default=None,
-        help='Output Markdown file (default: stdout)',
+        help='Output AsciiDoc file (default: stdout)',
     )
     parser.add_argument(
         '--embed-images',
         action='store_true',
         help='Embed image links in report (relative path from JSON file)',
+    )
+    parser.add_argument(
+        '--image-width',
+        type=str,
+        default='50%',
+        help='Image scaled width for embedded images (e.g. 50%%, 400); default 50%%',
     )
     args = parser.parse_args()
 
@@ -44,9 +50,9 @@ def main():
 
     run = data.get('run', {})
     if run:
-        lines.append('# Detection Report')
+        lines.append('= Detection Report')
         lines.append('')
-        lines.append('**Run metadata**')
+        lines.append('*Run metadata*')
         lines.append(f"- Provider: {run.get('provider', '—')}")
         lines.append(f"- Model: {run.get('model', '—')}")
         lines.append(f"- Prompt version: {run.get('prompt_version', '—')}")
@@ -54,7 +60,7 @@ def main():
 
     prompt = data.get('prompt', '')
     if prompt:
-        lines.append(f'**Prompt:** {prompt}')
+        lines.append(f'*Prompt:* {prompt}')
         lines.append('')
         lines.append('---')
         lines.append('')
@@ -62,12 +68,12 @@ def main():
     images = data.get('images', [])
     for img in images:
         file_path = img.get('file', '')
-        lines.append(f'## {Path(file_path).name or file_path}')
+        lines.append(f'== {Path(file_path).name or file_path}')
         lines.append('')
 
         taken_at = img.get('taken_at')
         if taken_at:
-            lines.append(f'**Taken:** {taken_at}')
+            lines.append(f'*Taken:* {taken_at}')
             lines.append('')
 
         if args.embed_images and file_path and args.output:
@@ -76,22 +82,22 @@ def main():
             try:
                 image_abs = (json_dir / file_path).resolve()
                 embed_path = image_abs.relative_to(report_dir)
-                lines.append(f'![{Path(file_path).name}](<{embed_path}>)')
+                lines.append(_image_macro(str(embed_path), Path(file_path).name, args.image_width))
             except (ValueError, TypeError):
-                lines.append(f'![{Path(file_path).name}](<{file_path}>)')
+                lines.append(_image_macro(file_path, Path(file_path).name, args.image_width))
             lines.append('')
         elif args.embed_images and file_path:
-            lines.append(f'![{Path(file_path).name}](<{file_path}>)')
+            lines.append(_image_macro(file_path, Path(file_path).name, args.image_width))
             lines.append('')
 
         image_quality_note = img.get('image_quality_note')
         if image_quality_note:
-            lines.append(f'*Note: {image_quality_note}*')
+            lines.append(f'_Note: {image_quality_note}_')
             lines.append('')
 
         error = img.get('error')
         if error:
-            lines.append(f'**Error:** {error}')
+            lines.append(f'*Error:* {error}')
             lines.append('')
             continue
 
@@ -109,23 +115,24 @@ def main():
 
         for obj in objects:
             label = obj.get('label', '')
-            lines.append(f'### Object {label}')
+            lines.append(f'=== Object {label}')
             lines.append('')
             conf = obj.get('confidence', 0)
             conf_str = f'{conf:.2f}' if isinstance(conf, (int, float)) else str(conf)
             certainty = _cell(obj.get('certainty', '—'))
             timestamp_cell = _cell(taken_at) if taken_at else '—'
-            lines.append('| Confidence | Certainty | Image timestamp |')
-            lines.append('|------------|-----------|----------------|')
-            lines.append(f'| {conf_str} | {certainty} | {timestamp_cell} |')
+            lines.append('|===')
+            lines.append('|Confidence |Certainty |Image timestamp')
+            lines.append(f'|{conf_str} |{certainty} |{timestamp_cell}')
+            lines.append('|===')
             lines.append('')
             reason = obj.get('confidence_reason', '')
             if reason:
-                lines.append(f'**Reason for confidence:** {reason}')
+                lines.append(f'*Reason for confidence:* {reason}')
                 lines.append('')
             comment = obj.get('comment', '')
             if comment:
-                lines.append(f'**Comment:** {comment}')
+                lines.append(f'*Comment:* {comment}')
                 lines.append('')
             lines.append('')
 
@@ -138,10 +145,19 @@ def main():
         print(report)
 
 
+def _image_macro(path: str, alt: str, width: str) -> str:
+    """Build AsciiDoc image macro with optional scaling (path may contain spaces/parens)."""
+    if width.endswith('%'):
+        opts = f'alt="{alt}", scaledwidth={width}'
+    else:
+        opts = f'alt="{alt}", width={width}'
+    return f'image::{path}[{opts}]'
+
+
 def _cell(s: str) -> str:
-    """Escape pipe and newline for Markdown table cell."""
+    """Escape pipe and newline for AsciiDoc table cell."""
     if s is None:
-        return '-'
+        return '—'
     s = str(s).replace('|', '\\|').replace('\n', ' ')
     return s
 
