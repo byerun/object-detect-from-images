@@ -76,12 +76,12 @@ def main():
             try:
                 image_abs = (json_dir / file_path).resolve()
                 embed_path = image_abs.relative_to(report_dir)
-                lines.append(f'![{Path(file_path).name}]({embed_path})')
+                lines.append(f'![{Path(file_path).name}](<{embed_path}>)')
             except (ValueError, TypeError):
-                lines.append(f'![{Path(file_path).name}]({file_path})')
+                lines.append(f'![{Path(file_path).name}](<{file_path}>)')
             lines.append('')
         elif args.embed_images and file_path:
-            lines.append(f'![{Path(file_path).name}]({file_path})')
+            lines.append(f'![{Path(file_path).name}](<{file_path}>)')
             lines.append('')
 
         image_quality_note = img.get('image_quality_note')
