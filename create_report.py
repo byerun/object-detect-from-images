@@ -65,6 +65,19 @@ def main():
         lines.append('')
 
     images = data.get('images', [])
+    with_objects = [img for img in images if img.get('objects')]
+    without_objects = [img for img in images if not img.get('objects')]
+    with_objects.sort(
+        key=lambda img: -sum(
+            obj.get('confidence', 0) for obj in img.get('objects', [])
+            if isinstance(obj.get('confidence'), (int, float))
+        )
+    )
+    without_objects.sort(
+        key=lambda img: (img.get('taken_at') is None or img.get('taken_at') == '', img.get('taken_at') or '')
+    )
+    images = with_objects + without_objects
+
     for i, img in enumerate(images):
         file_path = img.get('file', '')
         lines.append(f'== {Path(file_path).stem or file_path}')
