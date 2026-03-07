@@ -146,7 +146,7 @@ def main():
 
         for obj in objects:
             label = obj.get('label', '')
-            lines.append(f'=== Object {label}')
+            lines.append(f'=== Finding {label}')
             lines.append('')
             conf = obj.get('confidence', 0)
             conf_str = f'{conf:.2f}' if isinstance(conf, (int, float)) else str(conf)

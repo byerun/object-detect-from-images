@@ -19,7 +19,7 @@ definite (confidence ≥ 0.9).
 
 image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 
-=== Object 1
+=== Finding 1
 
 |===
 |Confidence |Certainty
@@ -31,7 +31,7 @@ image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 *Comment:* Identified as the digit one.
 
 
-=== Object 0
+=== Finding 0
 
 |===
 |Confidence |Certainty
@@ -43,7 +43,7 @@ image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 *Comment:* Identified as the digit zero.
 
 
-=== Object 0
+=== Finding 0
 
 |===
 |Confidence |Certainty
@@ -55,7 +55,7 @@ image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 *Comment:* Identified as the digit zero.
 
 
-=== Object 5
+=== Finding 5
 
 |===
 |Confidence |Certainty
