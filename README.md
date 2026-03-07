@@ -33,13 +33,19 @@ python detect_objects.py ./photos prompt.txt --provider openai --output results.
 ### Generate AsciiDoc report
 
 ```bash
-python create_report.py results.json [--output report.adoc] [--embed-images] [--image-width 50%]
+python create_report.py results.json [--output report.adoc] [--embed-images] [--image-width 50%] [--insert FILE]
 ```
 
 Example:
 
 ```bash
 python create_report.py results.json --output report.adoc --embed-images
+```
+
+Use `--insert FILE` to include custom AsciiDoc (e.g. a disclaimer) after the certainty section:
+
+```bash
+python create_report.py results.json --output report.adoc --insert disclaimer.adoc
 ```
 
 ## Output schema

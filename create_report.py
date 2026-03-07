@@ -41,10 +41,21 @@ def main():
         default='50%',
         help='Image scaled width for embedded images (e.g. 50%%, 400); default 50%%',
     )
+    parser.add_argument(
+        '--insert',
+        type=Path,
+        default=None,
+        metavar='FILE',
+        help='Path to AsciiDoc file to insert after the certainty section (e.g. disclaimer)',
+    )
     args = parser.parse_args()
 
     if not args.input_json.is_file():
         print(f'Error: file not found: {args.input_json}', file=sys.stderr)
+        sys.exit(1)
+
+    if args.insert is not None and not args.insert.is_file():
+        print(f'Error: insert file not found: {args.insert}', file=sys.stderr)
         sys.exit(1)
 
     try:
@@ -77,6 +88,13 @@ def main():
     lines.append(f'probable ({probable_min} ≤ confidence < {definite_min}), ')
     lines.append(f'definite (confidence ≥ {definite_min}).')
     lines.append('')
+
+    if args.insert is not None:
+        insert_content = args.insert.read_text().rstrip('\n')
+        if insert_content:
+            lines.append(insert_content)
+            lines.append('')
+
     lines.append('---')
     lines.append('')
 
