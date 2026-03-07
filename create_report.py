@@ -4,6 +4,7 @@
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from certainty import (
@@ -99,7 +100,7 @@ def main():
         lines.append('')
 
         taken_at = img.get('taken_at')
-        lines.append(f'*Taken:* {taken_at if taken_at else "—"}')
+        lines.append(f'*Taken:* {_format_timestamp(taken_at)}')
         lines.append('')
 
         if args.embed_images and file_path and args.output:
@@ -185,6 +186,18 @@ def main():
         print(f'Report written to {args.output}.')
     else:
         print(report)
+
+
+def _format_timestamp(ts: str | None) -> str:
+    """Format ISO-style timestamp as human-readable (e.g. 2025-12-12 01:10 PM), or return — if missing/invalid."""
+    if not ts or not str(ts).strip():
+        return '—'
+    try:
+        s = str(ts).strip().replace('Z', '+00:00')
+        dt = datetime.fromisoformat(s)
+        return dt.strftime('%Y-%m-%d %I:%M %p')
+    except (ValueError, TypeError):
+        return str(ts)
 
 
 def _image_macro(path: str, alt: str, width: str) -> str:
