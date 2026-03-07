@@ -70,9 +70,7 @@ def main():
     if run:
         lines.append('= Detection Report')
         lines.append('')
-        lines.append('*LLM model used*')
-        lines.append(f"- Provider: {run.get('provider', '—')}")
-        lines.append(f"- Model: {run.get('model', '—')}")
+        lines.append(f"*LLM model used:* Provider: {run.get('provider', '—')}, Model: {run.get('model', '—')}")
         lines.append('')
 
     prompt = data.get('prompt', '')
