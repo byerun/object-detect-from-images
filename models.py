@@ -101,13 +101,12 @@ def image_result_to_dict(result: ImageResult) -> dict:
         'file': result.file,
         'objects': [detected_object_to_dict(o) for o in result.objects],
         'error': result.error,
+        'taken_at': result.taken_at,
     }
     if result.no_findings_comment is not None:
         d['no_findings_comment'] = result.no_findings_comment
     if result.image_quality_note is not None:
         d['image_quality_note'] = result.image_quality_note
-    if result.taken_at is not None:
-        d['taken_at'] = result.taken_at
     return d
 
 

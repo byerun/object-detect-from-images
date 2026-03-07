@@ -35,7 +35,7 @@
     },
     "ImageResult": {
       "type": "object",
-      "required": ["file", "objects", "error"],
+      "required": ["file", "objects", "error", "taken_at"],
       "properties": {
         "file": { "type": "string" },
         "objects": {

@@ -71,9 +71,8 @@ def main():
         lines.append('')
 
         taken_at = img.get('taken_at')
-        if taken_at:
-            lines.append(f'*Taken:* {taken_at}')
-            lines.append('')
+        lines.append(f'*Taken:* {taken_at if taken_at else "—"}')
+        lines.append('')
 
         if args.embed_images and file_path and args.output:
             json_dir = args.input_json.resolve().parent
@@ -102,7 +101,6 @@ def main():
 
         no_findings = img.get('no_findings_comment')
         objects = img.get('objects', [])
-        taken_at = img.get('taken_at')
 
         if not objects:
             if no_findings:
@@ -119,10 +117,9 @@ def main():
             conf = obj.get('confidence', 0)
             conf_str = f'{conf:.2f}' if isinstance(conf, (int, float)) else str(conf)
             certainty = _cell(obj.get('certainty', '—'))
-            timestamp_cell = _cell(taken_at) if taken_at else '—'
             lines.append('|===')
-            lines.append('|Confidence |Certainty |Image timestamp')
-            lines.append(f'|{conf_str} |{certainty} |{timestamp_cell}')
+            lines.append('|Confidence |Certainty')
+            lines.append(f'|{conf_str} |{certainty}')
             lines.append('|===')
             lines.append('')
             reason = obj.get('confidence_reason', '')

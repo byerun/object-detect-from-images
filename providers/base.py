@@ -9,8 +9,9 @@ from PIL import Image
 
 from models import ImageResult, parse_objects
 
-# EXIF tag id for date/time when picture was taken
-EXIF_DATETIME_ORIGINAL = 36867
+# EXIF tag ids for date/time (prefer Original, fallback to DateTime)
+EXIF_DATETIME_ORIGINAL = 36867  # when picture was taken
+EXIF_DATETIME = 306  # when file was modified / fallback
 
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -62,17 +63,21 @@ def image_to_base64(path: Path) -> tuple[bytes, str]:
 
 
 def get_image_taken_timestamp(path: Path) -> str | None:
-    """Read EXIF DateTimeOriginal from image; return ISO-8601 string or None if missing."""
+    """Read EXIF date/time from image (DateTimeOriginal or DateTime); return ISO-8601 or None."""
     try:
         with Image.open(path) as img:
             exif = img.getexif()
             if exif is None:
                 return None
-            raw = exif.get(EXIF_DATETIME_ORIGINAL)
-            if not raw or not isinstance(raw, str):
+            raw = exif.get(EXIF_DATETIME_ORIGINAL) or exif.get(EXIF_DATETIME)
+            if not raw:
+                return None
+            if isinstance(raw, bytes):
+                raw = raw.decode('ascii', errors='replace').strip('\x00')
+            if not isinstance(raw, str) or len(raw) < 10:
                 return None
             # EXIF format is "YYYY:MM:DD HH:MM:SS"; normalize to ISO 8601
-            normalized = raw.replace(':', '-', 2)  # only first two colons (date part)
+            normalized = raw.replace(':', '-', 2)
             if len(normalized) >= 19 and normalized[10] == ' ':
                 normalized = normalized[:10] + 'T' + normalized[11:19]
             return normalized
