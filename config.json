@@ -1,0 +1,7 @@
+{
+  "default_models": {
+    "openai": "gpt-4o-mini",
+    "anthropic": "claude-3-5-sonnet-20241022",
+    "gemini": "gemini-3.1-flash-lite-preview"
+  }
+}

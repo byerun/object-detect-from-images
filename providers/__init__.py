@@ -5,6 +5,8 @@ from providers.openai_provider import OpenAIProvider
 from providers.anthropic_provider import AnthropicProvider
 from providers.gemini_provider import GeminiProvider
 
+from config import get_default_model
+
 _PROVIDERS = {
     'openai': OpenAIProvider,
     'anthropic': AnthropicProvider,
@@ -17,6 +19,8 @@ def get_provider(name: str, model: str | None = None, **kwargs) -> VisionDetecto
     name = name.lower()
     if name not in _PROVIDERS:
         raise ValueError(f'Unknown provider: {name}. Choose from: {list(_PROVIDERS.keys())}')
+    if model is None:
+        model = get_default_model(name)
     return _PROVIDERS[name](model=model, **kwargs)
 
 

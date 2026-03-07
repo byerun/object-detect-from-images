@@ -7,6 +7,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
+from config import get_default_model
 from models import (
     CertaintyCriteria,
     DetectionResults,
@@ -78,9 +79,9 @@ def main():
 
     model_used = getattr(detector, 'model_name', None) or getattr(
         detector, 'model', None
-    ) or _default_model(args.provider)
+    )
     if not isinstance(model_used, str):
-        model_used = _default_model(args.provider)
+        model_used = get_default_model(args.provider)
     run_metadata = RunMetadata(
         provider=args.provider,
         model=model_used,
@@ -117,16 +118,6 @@ def main():
         print(f'Scanned {len(image_paths)} image(s). Results written to {args.output}.')
     else:
         print(json.dumps(out, indent=2))
-
-
-def _default_model(provider: str) -> str:
-    if provider == 'openai':
-        return 'gpt-4o-mini'
-    if provider == 'anthropic':
-        return 'claude-3-5-sonnet-20241022'
-    if provider == 'gemini':
-        return 'gemini-3.1-flash-lite-preview'
-    return 'unknown'
 
 
 if __name__ == '__main__':
