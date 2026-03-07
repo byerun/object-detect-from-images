@@ -26,8 +26,7 @@ Required JSON shape:
       "label": "<what was identified>",
       "confidence": <number between 0 and 1, exclusive of 0>,
       "confidence_reason": "<brief reason for this confidence level>",
-      "comment": "<comment about this finding>",
-      "certainty": "possible" | "probable" | "definite"
+      "comment": "<comment about this finding>"
     }
   ],
   "no_findings_comment": "<if nothing matches, put a brief explanation here; otherwise omit or null>",
@@ -35,7 +34,7 @@ Required JSON shape:
 }
 
 Rules:
-- If you find one or more matching items, fill "objects" with each item; use confidence in (0, 1]; set "certainty" to "possible" (confidence < 0.7), "probable" (0.7 <= confidence < 0.9), or "definite" (>= 0.9).
+- If you find one or more matching items, fill "objects" with each item; use confidence in (0, 1].
 - If you find nothing matching the user request, set "objects" to [] and optionally set "no_findings_comment" to a brief reason.
 - Respond with only the JSON object, no code fence or extra text.'''
 

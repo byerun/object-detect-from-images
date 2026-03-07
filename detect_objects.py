@@ -8,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from models import (
+    CertaintyCriteria,
     DetectionResults,
     ImageResult,
     RunMetadata,
@@ -96,6 +97,7 @@ def main():
     detection_results = DetectionResults(
         run=run_metadata,
         prompt=prompt,
+        certainty_criteria=CertaintyCriteria(),
         images=results,
     )
     out = detection_results_to_dict(detection_results)

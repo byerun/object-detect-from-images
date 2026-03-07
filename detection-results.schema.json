@@ -4,8 +4,17 @@
   "title": "DetectionResults",
   "description": "Output schema for image object detection runs",
   "type": "object",
-  "required": ["run", "prompt", "images"],
+  "required": ["run", "prompt", "certainty_criteria", "images"],
   "properties": {
+    "certainty_criteria": {
+      "type": "object",
+      "description": "Thresholds for deriving certainty from confidence: possible (confidence < probable_min), probable (probable_min <= confidence < definite_min), definite (confidence >= definite_min).",
+      "required": ["probable_min", "definite_min"],
+      "properties": {
+        "probable_min": { "type": "number", "minimum": 0, "maximum": 1 },
+        "definite_min": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
     "run": {
       "type": "object",
       "description": "Metadata for the run",
@@ -29,8 +38,7 @@
         "label": { "type": "string" },
         "confidence": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
         "confidence_reason": { "type": "string" },
-        "comment": { "type": "string" },
-        "certainty": { "type": "string", "enum": ["possible", "probable", "definite"] }
+        "comment": { "type": "string" }
       }
     },
     "ImageResult": {

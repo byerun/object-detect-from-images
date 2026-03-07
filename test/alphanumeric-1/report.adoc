@@ -6,17 +6,24 @@
 
 *Prompt:* Identify numbers in this image.
 
+*Certainty:* Derived from the confidence score using these thresholds: 
+possible (confidence < 0.7), 
+probable (0.7 ≤ confidence < 0.9), 
+definite (confidence ≥ 0.9).
+
 ---
 
-== alphanumeric-1.png
+== alphanumeric-1
+
+*Taken:* —
 
 image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 
 === Object 1
 
 |===
-|Confidence |Certainty |Image timestamp
-|0.95 |definite |—
+|Confidence |Certainty
+|0.95 |definite
 |===
 
 *Reason for confidence:* The character '1' is clearly visible and unambiguous.
@@ -27,8 +34,8 @@ image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 === Object 0
 
 |===
-|Confidence |Certainty |Image timestamp
-|0.95 |definite |—
+|Confidence |Certainty
+|0.95 |definite
 |===
 
 *Reason for confidence:* The character '0' is clearly visible and unambiguous.
@@ -39,8 +46,8 @@ image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 === Object 0
 
 |===
-|Confidence |Certainty |Image timestamp
-|0.95 |definite |—
+|Confidence |Certainty
+|0.95 |definite
 |===
 
 *Reason for confidence:* The character '0' is clearly visible and unambiguous.
@@ -51,8 +58,8 @@ image::alphanumeric-1.png[alt="alphanumeric-1.png", scaledwidth=50%]
 === Object 5
 
 |===
-|Confidence |Certainty |Image timestamp
-|0.95 |definite |—
+|Confidence |Certainty
+|0.95 |definite
 |===
 
 *Reason for confidence:* The character '5' is clearly visible and unambiguous.

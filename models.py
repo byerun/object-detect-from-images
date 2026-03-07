@@ -1,20 +1,24 @@
 """Data models for detection results and JSON serialization."""
 
 from dataclasses import dataclass, field
-from typing import Literal
+
+from certainty import DEFAULT_DEFINITE_MIN, DEFAULT_PROBABLE_MIN
 
 
-CertaintyLevel = Literal['possible', 'probable', 'definite']
+@dataclass
+class CertaintyCriteria:
+    """Thresholds for deriving certainty from confidence (possible/probable/definite)."""
+    probable_min: float = DEFAULT_PROBABLE_MIN
+    definite_min: float = DEFAULT_DEFINITE_MIN
 
 
 @dataclass
 class DetectedObject:
-    """A single detected object with confidence and optional certainty."""
+    """A single detected object with confidence."""
     label: str
     confidence: float
     confidence_reason: str
     comment: str
-    certainty: CertaintyLevel | None = None
 
 
 @dataclass
@@ -37,25 +41,16 @@ class RunMetadata:
 
 @dataclass
 class DetectionResults:
-    """Full detection output: run metadata, prompt, and per-image results."""
+    """Full detection output: run metadata, prompt, certainty criteria, and per-image results."""
     run: RunMetadata
     prompt: str
+    certainty_criteria: CertaintyCriteria
     images: list[ImageResult]
 
 
-def certainty_from_confidence(confidence: float) -> CertaintyLevel:
-    """Derive certainty level from numeric confidence (0 < c <= 1)."""
-    if confidence < 0.7:
-        return 'possible'
-    if confidence < 0.9:
-        return 'probable'
-    return 'definite'
-
-
 def parse_objects(raw_objects: list[dict]) -> list[DetectedObject]:
-    """Parse raw API response objects into DetectedObject list; clamp confidence, derive certainty."""
+    """Parse raw API response objects into DetectedObject list; clamp confidence."""
     result = []
-    valid_certainty = {'possible', 'probable', 'definite'}
     for o in raw_objects:
         if not isinstance(o, dict):
             continue
@@ -69,30 +64,23 @@ def parse_objects(raw_objects: list[dict]) -> list[DetectedObject]:
             continue
         confidence_reason = o.get('confidence_reason') or ''
         comment = o.get('comment') or ''
-        certainty = o.get('certainty')
-        if certainty not in valid_certainty:
-            certainty = certainty_from_confidence(conf)
         result.append(DetectedObject(
             label=label,
             confidence=conf,
             confidence_reason=confidence_reason,
             comment=comment,
-            certainty=certainty,
         ))
     return result
 
 
 def detected_object_to_dict(obj: DetectedObject) -> dict:
     """Serialize DetectedObject to JSON-schema shape."""
-    d = {
+    return {
         'label': obj.label,
         'confidence': obj.confidence,
         'confidence_reason': obj.confidence_reason,
         'comment': obj.comment,
     }
-    if obj.certainty is not None:
-        d['certainty'] = obj.certainty
-    return d
 
 
 def image_result_to_dict(result: ImageResult) -> dict:
@@ -112,11 +100,16 @@ def image_result_to_dict(result: ImageResult) -> dict:
 
 def detection_results_to_dict(results: DetectionResults) -> dict:
     """Serialize DetectionResults to full JSON output."""
+    c = results.certainty_criteria
     return {
         'run': {
             'provider': results.run.provider,
             'model': results.run.model,
         },
         'prompt': results.prompt,
+        'certainty_criteria': {
+            'probable_min': c.probable_min,
+            'definite_min': c.definite_min,
+        },
         'images': [image_result_to_dict(img) for img in results.images],
     }

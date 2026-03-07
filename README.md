@@ -48,7 +48,8 @@ Detection output is JSON with:
 
 - **run:** provider, model
 - **prompt:** the detection prompt used
-- **images:** per-image results with `file`, `objects` (label, confidence, confidence_reason, comment, certainty), optional `no_findings_comment`, `image_quality_note`, and `error` on failure
+- **certainty_criteria:** thresholds used to derive certainty from confidence (`probable_min`, `definite_min`). Certainty is computed when generating reports: possible (confidence &lt; probable_min), probable (probable_min ≤ confidence &lt; definite_min), definite (confidence ≥ definite_min).
+- **images:** per-image results with `file`, `objects` (label, confidence, confidence_reason, comment; certainty is not stored per object—it is derived from confidence and `certainty_criteria` when generating reports), optional `no_findings_comment`, `image_quality_note`, and `error` on failure
 
 See `detection-results.schema.json` for the full JSON Schema.
 
@@ -56,6 +57,7 @@ See `detection-results.schema.json` for the full JSON Schema.
 
 - `detect_objects.py` – CLI to run detection and write JSON
 - `create_report.py` – CLI to turn JSON into an AsciiDoc report
+- `certainty.py` – compute certainty level from confidence and criteria (used by report and tests)
 - `models.py` – data models and serialization
 - `detection-results.schema.json` – JSON Schema for the output format
 - `providers/` – OpenAI, Anthropic, and Gemini vision providers

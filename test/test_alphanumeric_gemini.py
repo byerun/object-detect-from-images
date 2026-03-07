@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from certainty import certainty_from_confidence
+
 
 def test_alphanumeric_1_gemini_all_certainty_definite(tmp_path):
     """Run detection with Gemini on test/alphanumeric-1/; verify every object has certainty definite."""
@@ -40,8 +42,14 @@ def test_alphanumeric_1_gemini_all_certainty_definite(tmp_path):
         f'detect_objects failed: stderr={result.stderr!r} stdout={result.stdout!r}'
     )
     data = json.loads(output_file.read_text())
+    assert 'certainty_criteria' in data, 'Output JSON must contain certainty_criteria'
+    criteria = data['certainty_criteria']
     for image in data['images']:
         for obj in image['objects']:
-            assert obj.get('certainty') == 'definite', (
+            assert 'certainty' not in obj, (
+                f'Objects must not have certainty field; got {obj!r} in image {image["file"]}'
+            )
+            computed = certainty_from_confidence(obj['confidence'], criteria)
+            assert computed == 'definite', (
                 f'Expected certainty "definite" for object {obj!r} in image {image["file"]}'
             )

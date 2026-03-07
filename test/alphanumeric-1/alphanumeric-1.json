@@ -4,6 +4,10 @@
     "model": "gemini-2.5-flash"
   },
   "prompt": "Identify numbers in this image.",
+  "certainty_criteria": {
+    "probable_min": 0.7,
+    "definite_min": 0.9
+  },
   "images": [
     {
       "file": "alphanumeric-1.png",
@@ -12,32 +16,29 @@
           "label": "1",
           "confidence": 0.95,
           "confidence_reason": "The character '1' is clearly visible and unambiguous.",
-          "comment": "Identified as the digit one.",
-          "certainty": "definite"
+          "comment": "Identified as the digit one."
         },
         {
           "label": "0",
           "confidence": 0.95,
           "confidence_reason": "The character '0' is clearly visible and unambiguous.",
-          "comment": "Identified as the digit zero.",
-          "certainty": "definite"
+          "comment": "Identified as the digit zero."
         },
         {
           "label": "0",
           "confidence": 0.95,
           "confidence_reason": "The character '0' is clearly visible and unambiguous.",
-          "comment": "Identified as the digit zero.",
-          "certainty": "definite"
+          "comment": "Identified as the digit zero."
         },
         {
           "label": "5",
           "confidence": 0.95,
           "confidence_reason": "The character '5' is clearly visible and unambiguous.",
-          "comment": "Identified as the digit five.",
-          "certainty": "definite"
+          "comment": "Identified as the digit five."
         }
       ],
-      "error": null
+      "error": null,
+      "taken_at": null
     }
   ]
 }

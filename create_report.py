@@ -6,6 +6,12 @@ import json
 import sys
 from pathlib import Path
 
+from certainty import (
+    DEFAULT_DEFINITE_MIN,
+    DEFAULT_PROBABLE_MIN,
+    certainty_from_confidence,
+)
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -61,8 +67,17 @@ def main():
     if prompt:
         lines.append(f'*Prompt:* {prompt}')
         lines.append('')
-        lines.append('---')
-        lines.append('')
+
+    criteria = data.get('certainty_criteria') or {}
+    probable_min = criteria.get('probable_min', DEFAULT_PROBABLE_MIN)
+    definite_min = criteria.get('definite_min', DEFAULT_DEFINITE_MIN)
+    lines.append('*Certainty:* Derived from the confidence score using these thresholds: ')
+    lines.append(f'possible (confidence < {probable_min}), ')
+    lines.append(f'probable ({probable_min} ≤ confidence < {definite_min}), ')
+    lines.append(f'definite (confidence ≥ {definite_min}).')
+    lines.append('')
+    lines.append('---')
+    lines.append('')
 
     images = data.get('images', [])
     with_objects = [img for img in images if img.get('objects')]
@@ -135,7 +150,15 @@ def main():
             lines.append('')
             conf = obj.get('confidence', 0)
             conf_str = f'{conf:.2f}' if isinstance(conf, (int, float)) else str(conf)
-            certainty = _cell(obj.get('certainty', '—'))
+            if criteria:
+                certainty_val = certainty_from_confidence(
+                    conf if isinstance(conf, (int, float)) else 0.0, criteria
+                )
+            else:
+                certainty_val = obj.get('certainty')
+                if certainty_val is None and isinstance(conf, (int, float)):
+                    certainty_val = certainty_from_confidence(conf, {})
+            certainty = _cell(certainty_val if certainty_val is not None else '—')
             lines.append('|===')
             lines.append('|Confidence |Certainty')
             lines.append(f'|{conf_str} |{certainty}')
