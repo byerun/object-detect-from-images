@@ -67,7 +67,7 @@ def main():
     images = data.get('images', [])
     for i, img in enumerate(images):
         file_path = img.get('file', '')
-        lines.append(f'== {Path(file_path).name or file_path}')
+        lines.append(f'== {Path(file_path).stem or file_path}')
         lines.append('')
 
         taken_at = img.get('taken_at')
