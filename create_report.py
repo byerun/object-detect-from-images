@@ -65,7 +65,7 @@ def main():
         lines.append('')
 
     images = data.get('images', [])
-    for img in images:
+    for i, img in enumerate(images):
         file_path = img.get('file', '')
         lines.append(f'== {Path(file_path).name or file_path}')
         lines.append('')
@@ -97,6 +97,9 @@ def main():
         if error:
             lines.append(f'*Error:* {error}')
             lines.append('')
+            if i < len(images) - 1:
+                lines.append('<<<')
+                lines.append('')
             continue
 
         no_findings = img.get('no_findings_comment')
@@ -108,6 +111,9 @@ def main():
             else:
                 lines.append('No objects detected.')
             lines.append('')
+            if i < len(images) - 1:
+                lines.append('<<<')
+                lines.append('')
             continue
 
         for obj in objects:
@@ -130,6 +136,10 @@ def main():
             if comment:
                 lines.append(f'*Comment:* {comment}')
                 lines.append('')
+            lines.append('')
+
+        if i < len(images) - 1:
+            lines.append('<<<')
             lines.append('')
 
     report = '\n'.join(lines)
