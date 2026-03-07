@@ -68,7 +68,7 @@ def main():
 
     run = data.get('run', {})
     if run:
-        lines.append('= Detection Report')
+        lines.append('= AI Detection Report')
         lines.append('')
         lines.append(f"*LLM model used:* Provider: {run.get('provider', '—')}, Model: {run.get('model', '—')}")
         lines.append('')
