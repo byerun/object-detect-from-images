@@ -33,8 +33,10 @@ python detect_objects.py ./photos prompt.txt --provider openai --output results.
 ### Generate AsciiDoc report
 
 ```bash
-python create_report.py results.json [--output report.adoc] [--embed-images] [--image-width 50%] [--insert FILE]
+python create_report.py results.json [--output FILE] [--embed-images] [--image-width 50%] [--insert FILE] [--exclude-no-detections]
 ```
+
+If `--output` is omitted, the report is written next to the input JSON: `report-all.adoc` when all files are included (default), or `report.adoc` when `--exclude-no-detections` is used (only files with at least one detected object).
 
 Example:
 
@@ -42,7 +44,7 @@ Example:
 python create_report.py results.json --output report.adoc --embed-images
 ```
 
-Use `--insert FILE` to include custom AsciiDoc (e.g. a disclaimer) after the certainty section:
+Use `--exclude-no-detections` to omit from the report any images for which no objects were detected (output defaults to `report.adoc`). Use `--insert FILE` to include custom AsciiDoc (e.g. a disclaimer) after the certainty section:
 
 ```bash
 python create_report.py results.json --output report.adoc --insert disclaimer.adoc

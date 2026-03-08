@@ -28,7 +28,7 @@ def main():
         '-o',
         type=Path,
         default=None,
-        help='Output AsciiDoc file (default: stdout)',
+        help='Output AsciiDoc file (default: report-all.adoc or report.adoc next to input when --exclude-no-detections)',
     )
     parser.add_argument(
         '--embed-images',
@@ -48,7 +48,18 @@ def main():
         metavar='FILE',
         help='Path to AsciiDoc file to insert after the certainty section (e.g. disclaimer)',
     )
+    parser.add_argument(
+        '--exclude-no-detections',
+        action='store_true',
+        help='Exclude from the report any files for which no objects were detected',
+    )
     args = parser.parse_args()
+
+    # Default output filename depends on include/exclude mode
+    if args.output is None:
+        args.output = args.input_json.parent / (
+            'report.adoc' if args.exclude_no_detections else 'report-all.adoc'
+        )
 
     if not args.input_json.is_file():
         print(f'Error: file not found: {args.input_json}', file=sys.stderr)
@@ -108,7 +119,10 @@ def main():
     without_objects.sort(
         key=lambda img: (img.get('taken_at') is None or img.get('taken_at') == '', img.get('taken_at') or '')
     )
-    images = with_objects + without_objects
+    if args.exclude_no_detections:
+        images = with_objects
+    else:
+        images = with_objects + without_objects
 
     for i, img in enumerate(images):
         lines.append('<<<')
