@@ -19,15 +19,21 @@ Set the API key for your chosen provider:
 ### Run detection
 
 ```bash
-python detect_objects.py <directory> <prompt_file> [--provider openai|anthropic|gemini] [--model MODEL] [--output results.json]
+python detect_objects.py <directory> <prompt_file> [--provider openai|anthropic|gemini] [--model MODEL] [--output results.json] [--system-prompt-file FILE]
 ```
 
-The prompt file is a text file whose contents are used as the detection prompt (e.g. what to look for in the images).
+The prompt file is a text file whose contents are used as the detection prompt (e.g. what to look for in the images). Optionally, use `--system-prompt-file` to supply a file whose contents override the default system prompt (the role/instructions given to the model); the model is still instructed to respond with JSON in the expected shape.
 
 Example:
 
 ```bash
 python detect_objects.py ./photos prompt.txt --provider openai --output results.json
+```
+
+With a custom system prompt:
+
+```bash
+python detect_objects.py ./photos prompt.txt --system-prompt-file my-system-prompt.txt --output results.json
 ```
 
 ### Generate AsciiDoc report

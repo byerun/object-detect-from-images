@@ -18,7 +18,11 @@ from models import (
     detection_results_to_dict,
 )
 from providers import get_provider
-from providers.base import discover_images, get_image_taken_timestamp
+from providers.base import (
+    discover_images,
+    get_image_taken_timestamp,
+    set_system_prompt_override,
+)
 
 
 def main():
@@ -56,7 +60,25 @@ def main():
         default=None,
         help='Output JSON file path (default: stdout)',
     )
+    parser.add_argument(
+        '--system-prompt-file',
+        type=Path,
+        default=None,
+        metavar='FILE',
+        help='Path to a file containing the system prompt (overrides default role/instructions)',
+    )
     args = parser.parse_args()
+
+    if args.system_prompt_file is not None:
+        if not args.system_prompt_file.is_file():
+            print(
+                f'Error: system prompt file not found: {args.system_prompt_file}',
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        set_system_prompt_override(args.system_prompt_file.read_text())
+    else:
+        set_system_prompt_override(None)
 
     if not args.directory.is_dir():
         print(f'Error: not a directory: {args.directory}', file=sys.stderr)

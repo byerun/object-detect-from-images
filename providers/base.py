@@ -16,8 +16,11 @@ EXIF_DATETIME = 306  # when file was modified / fallback
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
 
-# Prompt template: model must return JSON only. We append the user prompt.
-SYSTEM_PROMPT_TEMPLATE = '''You are an image analysis assistant. Analyze the image and respond with a JSON object only (no other text).
+# User-facing system prompt (role/instructions). Can be overridden via --system-prompt-file.
+DEFAULT_SYSTEM_PROMPT = 'You are an image analysis assistant.'
+
+# Technical instructions: model must return JSON only. Always appended to the system prompt.
+JSON_INSTRUCTIONS = '''Analyze the image and respond with a JSON object only (no other text).
 
 Required JSON shape:
 {
@@ -38,10 +41,19 @@ Rules:
 - If you find nothing matching the user request, set "objects" to [] and optionally set "no_findings_comment" to a brief reason.
 - Respond with only the JSON object, no code fence or extra text.'''
 
+_system_prompt_override = None
+
+
+def set_system_prompt_override(text: str | None):
+    """Set optional system prompt content (e.g. from a file). Pass None to use default."""
+    global _system_prompt_override
+    _system_prompt_override = text
+
 
 def get_system_prompt() -> str:
-    """Return the system prompt that instructs the model to return JSON."""
-    return SYSTEM_PROMPT_TEMPLATE
+    """Return the full system prompt: user-facing part plus JSON instructions."""
+    prompt = (_system_prompt_override or DEFAULT_SYSTEM_PROMPT).strip()
+    return f'{prompt}\n\n{JSON_INSTRUCTIONS}'
 
 
 def image_to_base64(path: Path) -> tuple[bytes, str]:
