@@ -37,6 +37,8 @@ class RunMetadata:
     """Metadata about the detection run for reproducibility."""
     provider: str
     model: str
+    timestamp: str | None = None
+    duration_seconds: float | None = None
 
 
 @dataclass
@@ -101,11 +103,16 @@ def image_result_to_dict(result: ImageResult) -> dict:
 def detection_results_to_dict(results: DetectionResults) -> dict:
     """Serialize DetectionResults to full JSON output."""
     c = results.certainty_criteria
+    run_dict = {
+        'provider': results.run.provider,
+        'model': results.run.model,
+    }
+    if results.run.timestamp is not None:
+        run_dict['timestamp'] = results.run.timestamp
+    if results.run.duration_seconds is not None:
+        run_dict['duration_seconds'] = results.run.duration_seconds
     return {
-        'run': {
-            'provider': results.run.provider,
-            'model': results.run.model,
-        },
+        'run': run_dict,
         'prompt': results.prompt,
         'certainty_criteria': {
             'probable_min': c.probable_min,

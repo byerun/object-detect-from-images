@@ -5,7 +5,9 @@ import argparse
 import json
 import sys
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
+import time
 
 from config import get_default_model
 from models import (
@@ -82,10 +84,9 @@ def main():
     )
     if not isinstance(model_used, str):
         model_used = get_default_model(args.provider)
-    run_metadata = RunMetadata(
-        provider=args.provider,
-        model=model_used,
-    )
+
+    start_time = time.perf_counter()
+    started_at = datetime.now(timezone.utc).isoformat()
 
     results: list[ImageResult] = []
     for path in image_paths:
@@ -94,6 +95,14 @@ def main():
         if taken_at is not None:
             result = replace(result, taken_at=taken_at)
         results.append(result)
+
+    duration_seconds = time.perf_counter() - start_time
+    run_metadata = RunMetadata(
+        provider=args.provider,
+        model=model_used,
+        timestamp=started_at,
+        duration_seconds=round(duration_seconds, 2),
+    )
 
     detection_results = DetectionResults(
         run=run_metadata,

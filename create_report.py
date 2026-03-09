@@ -82,6 +82,10 @@ def main():
         lines.append('= AI Detection Report')
         lines.append('')
         lines.append(f"*LLM model used:* Provider: {run.get('provider', '—')}, Model: {run.get('model', '—')}")
+        if run.get('timestamp'):
+            lines.append(f"*Detection run:* {run.get('timestamp')}")
+        if run.get('duration_seconds') is not None:
+            lines.append(f"*Duration:* {run.get('duration_seconds')} s")
         lines.append('')
 
     prompt = data.get('prompt', '')
