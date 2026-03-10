@@ -56,6 +56,7 @@ class GeminiProvider(VisionDetector):
             for cat in harm_categories
         ]
         config = types.GenerateContentConfig(
+            temperature=1.0,
             media_resolution=types.MediaResolution.MEDIA_RESOLUTION_HIGH,
             safety_settings=safety_settings,
             thinking_config=types.ThinkingConfig(thinking_level='high'),
