@@ -117,6 +117,8 @@ def main():
         if taken_at is not None:
             result = replace(result, taken_at=taken_at)
         results.append(result)
+        count = len(result.objects or [])
+        print(f'{path.name}: {count} object(s) detected')
 
     duration_seconds = time.perf_counter() - start_time
     run_metadata = RunMetadata(
@@ -146,9 +148,7 @@ def main():
                 except (ValueError, TypeError):
                     pass
         args.output.write_text(json.dumps(out, indent=2))
-        print(f'Scanned {len(image_paths)} image(s). Results written to {args.output}.')
-    else:
-        print(json.dumps(out, indent=2))
+        print(f'Results written to {args.output}.')
 
 
 if __name__ == '__main__':

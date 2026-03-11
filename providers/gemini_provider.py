@@ -70,10 +70,6 @@ class GeminiProvider(VisionDetector):
         except Exception as e:
             print(str(e), file=sys.stderr)
             return ImageResult(file=str(image_path), error=str(e), objects=[])
-        if response and response.candidates:
-            for i, candidate in enumerate(response.candidates):
-                print(f'candidate[{i}].finish_reason: {candidate.finish_reason}')
-                print(f'candidate[{i}].safety_ratings: {candidate.safety_ratings}')
         if not response or not response.text:
             print('Empty response', file=sys.stderr)
             return ImageResult(file=str(image_path), error='Empty response', objects=[])
