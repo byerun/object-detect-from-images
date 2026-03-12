@@ -2,6 +2,7 @@
 
 import os
 import sys
+import time
 from pathlib import Path
 
 from google.genai import Client, types
@@ -61,15 +62,25 @@ class GeminiProvider(VisionDetector):
             safety_settings=safety_settings,
             thinking_config=types.ThinkingConfig(thinking_level='high'),
         )
-        try:
-            response = self.client.models.generate_content(
-                model=self.model_name,
-                contents=contents,
-                config=config,
-            )
-        except Exception as e:
-            print(str(e), file=sys.stderr)
-            return ImageResult(file=str(image_path), error=str(e), objects=[])
+        while True:
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model_name,
+                    contents=contents,
+                    config=config,
+                )
+                break
+            except Exception as e:
+                err_str = str(e)
+                if '503' in err_str and 'UNAVAILABLE' in err_str:
+                    print(
+                        f'503 UNAVAILABLE, retrying in 15s: {image_path.name}',
+                        file=sys.stderr,
+                    )
+                    time.sleep(15)
+                    continue
+                print(err_str, file=sys.stderr)
+                return ImageResult(file=str(image_path), error=str(e), objects=[])
         if not response or not response.text:
             print('Empty response', file=sys.stderr)
             return ImageResult(file=str(image_path), error='Empty response', objects=[])
